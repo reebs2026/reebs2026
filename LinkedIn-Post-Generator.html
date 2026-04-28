@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Post Generator</title>
+    <style>
+        :root {
+            --navy: #003366;
+            --teal: #006B7A;
+            --gold: #D4A574;
+            --cream: #F5F5F0;
+            --dark-text: #1a1a1a;
+            --light-text: #666;
+            --border: #e0e0e0;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, #f9f9f7 100%);
+            color: var(--dark-text);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+            color: white;
+            padding: 40px 20px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        /* Controls Section */
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .control-group {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--navy);
+            font-size: 0.95rem;
+        }
+
+        .control-group select,
+        .control-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .control-group input:focus,
+        .control-group select:focus {
+            outline: none;
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(0, 107, 122, 0.1);
+        }
+
+        /* Posts Grid */
+        .posts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .posts-header h2 {
+            font-size: 1.8rem;
+            color: var(--navy);
+        }
+
+        .filter-chips {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            padding: 8px 16px;
+            background: var(--cream);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .chip:hover {
+            border-color: var(--teal);
+            background: rgba(0, 107, 122, 0.05);
+        }
+
+        .chip.active {
+            background: var(--teal);
+            color: white;
+            border-color: var(--teal);
+        }
+
+        /* Posts Grid */
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .post-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid var(--gold);
+            transition: all 0.3s ease;
+        }
+
+        .post-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .post-date {
+            font-size: 0.85rem;
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        .post-tone {
+            display: inline-block;
+            background: rgba(0, 107, 122, 0.1);
+            color: var(--teal);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .post-pillar {
+            display: inline-block;
+            background: rgba(212, 165, 116, 0.1);
+            color: #8b6f47;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .post-caption {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--dark-text);
+            margin: 16px 0;
+            font-style: italic;
+        }
+
+        .post-caption-preview {
+            color: var(--light-text);
+            font-size: 0.95rem;
+            margin: 12px 0;
+        }
+
+        .post-hashtags {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .hashtag {
+            color: var(--teal);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-copy {
+            background: var(--teal);
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background: #005157;
+            transform: scale(1.02);
+        }
+
+        .btn-copy:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: var(--cream);
+            color: var(--navy);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #f0f0ed;
+            border-color: var(--navy);
+        }
+
+        /* No Results */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--light-text);
+        }
+
+        .no-results h3 {
+            font-size: 1.3rem;
+            color: var(--dark-text);
+            margin-bottom: 8px;
+        }
+
+        /* Footer Info */
+        .footer-info {
+            background: rgba(0, 107, 122, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 40px;
+            text-align: center;
+            color: var(--light-text);
+        }
+
+        .footer-info strong {
+            color: var(--navy);
+        }
+
+        /* Copy Notification */
+        .copy-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--teal);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .controls {
+                grid-template-columns: 1fr;
+            }
+
+            .posts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .posts-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filter-chips {
+                width: 100%;
+            }
+
+            .chip {
+                font-size: 0.85rem;
+                padding: 6px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>LinkedIn Post Generator</h1>
+            <p>Your brand-aligned captions, ready to post</p>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="toneFilter">Filter by Tone</label>
+                <select id="toneFilter">
+                    <option value="">All Tones</option>
+                    <option value="Reflective">Reflective</option>
+                    <option value="Strategic">Strategic</option>
+                    <option value="Conversational">Conversational</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="pillarFilter">Filter by Pillar</label>
+                <select id="pillarFilter">
+                    <option value="">All Pillars</option>
+                    <option value="Marketing Strategy">Marketing Strategy</option>
+                    <option value="AI & MarTech">AI & MarTech</option>
+                    <option value="Leadership">Leadership</option>
+                    <option value="Personal Growth">Personal Growth</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="posts-header">
+            <h2>Available Captions (22 Posts)</h2>
+            <div id="resultCount" style="color: var(--light-text); font-weight: 500;"></div>
+        </div>
+
+        <div class="posts-grid" id="postsGrid"></div>
+
+        <div class="footer-info">
+            <p><strong>💡 Using on Desktop?</strong> Access the full interactive version in Cowork for AI-powered caption generation, trending topics, and image creation features.</p>
+        </div>
+    </div>
+
+    <script>
+        // All 22 captions data
+        const posts = [
+            {
+                number: 1,
+                date: "April 22",
+                time: "9:00 AM CAT",
+                tone: "Reflective",
+                pillar: "Personal Growth",
+                format: "Text Post",
+                caption: "Something happened at work last week that made me reconsider how I think about feedback.\n\nI'd pitched an idea I'd spent days on. My manager came back with a long list of problems. My first instinct was defensiveness—I'd done the work, hadn't I?\n\nBut then I realised: she wasn't critiquing me. She was critiquing the idea. And there's a massive difference between the two.\n\nWhen we stop taking feedback personally, something shifts. We can actually hear it. We can learn from it. We can improve.\n\nThe best people I know treat criticism like a gift—not because they're naturally humble, but because they've learned that the gap between their current thinking and someone else's perspective is where growth happens.\n\nWhat feedback have you been sitting with that might be trying to tell you something?",
+                hashtags: "#Growth #Leadership #Feedback"
+            },
+            {
+                number: 2,
+                date: "April 23",
+                time: "9:00 AM CAT",
+                tone: "Strategic",
+                pillar: "Marketing Strategy",
+                format: "Carousel",
+                caption: "Your marketing stack is only as good as the data flowing through it.\n\nI've seen campaigns fail not because of bad creative or weak messaging—but because the systems connecting data were siloed, slow, or silenced.\n\nHere's what I'm seeing change:\n\n1. Integration is no longer optional. Platforms that can't talk to each other create friction that kills momentum.\n\n2. Real-time data is now table stakes. Decisions made on yesterday's numbers are yesterday's decisions.\n\n3. The data you ignore is just as important as the data you measure. If you can't track something, you can't optimise it.\n\n4. Your team needs to understand the stack, not just the surface. When everyone knows how the pieces connect, execution becomes clearer.\n\nThe brands winning right now aren't the ones with the most tools. They're the ones with the most aligned systems.\n\nWhat's broken in your current stack?",
+                hashtags: "#MarTech #DataStrategy"
+            },
+            {
+                number: 3,
+                date: "April 24",
+                time: "9:00 AM CAT",
+                tone: "Conversational",
+                pillar: "AI & MarTech",
+                format: "Text Post",
+                caption: "I spent a ridiculous amount of time yesterday trying to get an AI tool to write something that actually sounded human.\n\nTurned out the problem wasn't the tool. It was my prompt.\n\nThe more specific I was about what I wanted—not just the topic, but the tone, the structure, the edge, the audience—the better the output. Obvious in retrospect. But it made me think about how we're teaching people to use these tools.\n\nWe tell them AI will save time. True. But it only saves time if you know exactly what you're asking for. Fuzzy requests make fuzzy outputs.\n\nSo now when I'm coaching people on AI tools, I start here: before you brief the tool, brief yourself. Know your message. Know your audience. Know what success looks like.\n\nThen the tool becomes a multiplier, not a crutch.\n\nAre you delegating thinking to AI, or extending it?",
+                hashtags: "#AI #ContentStrategy"
+            },
+            {
+                number: 4,
+                date: "April 25",
+                time: "9:00 AM CAT",
+                tone: "Reflective",
+                pillar: "Leadership",
+                format: "Text Post",
+                caption: "I had a meeting with someone junior to me recently where they asked for feedback on their work.\n\nI gave it. Constructive stuff, I thought. They listened. Took notes. Said thank you and left.\n\nTwo weeks later, they showed me their work again. Everything I mentioned was either fixed or thoughtfully pushed back on.\n\nThat stuck with me.\n\nIt would have been easy for them to dismiss my feedback. To think I was too removed from their day-to-day work. To assume I didn't understand their constraints.\n\nBut they didn't. They took it seriously. They acted on it. They came back.\n\nThat's the mark of someone who's serious about getting better.\n\nAs leaders, we talk a lot about creating safe spaces for people to take risks. But what we should really be creating is space for people to grow—which requires them to listen, act, and come back for more.\n\nWho in your orbit makes you want to invest in their growth?",
+                hashtags: "#Leadership #Coaching"
+            },
+            {
+                number: 5,
+                date: "April 26",
+                time: "9:00 AM CAT",
+                tone: "Strategic",
+                pillar: "Marketing Strategy",
+                format: "Text Post",
+                caption: "The brands that are growing fastest right now aren't the ones with the biggest budgets.\n\nThey're the ones treating marketing like a system, not a series of campaigns.\n\nHere's the difference:\n\nCampaign thinking: We'll run this promotion, measure the lift, move on.\n\nSystem thinking: How does every touchpoint—email, social, website, product experience—reinforce the same message? How does one interaction set up the next? What's the flywheel?\n\nCampaigns are discrete. Systems are continuous.\n\nCampaigns measure ROI. Systems measure momentum.\n\nCampaigns are owned by marketing. Systems require alignment across teams.\n\nWhen I audit underperforming brands, it's rarely about creative. It's about fragmentation. The message in the email doesn't match the landing page. The social content doesn't prepare people for the demo. The sales pitch doesn't build on the content they've consumed.\n\nEverything's working—just not in concert.\n\nWhat's one thing you could align across channels this week?",
+                hashtags: "#Marketing #Strategy"
+            },
+            {
+                number: 6,
+                date: "April 29",
+                time: "9:00 AM CAT",
+                tone: "Conversational",
+                pillar: "Personal Growth",
+                format: "Text Post",
+                caption: "I keep seeing people confuse motion with progress.\n\nYou can be busy and stuck at the same time. Checking boxes and making no real progress. Running meetings and having no real conversations.\n\nI catch myself doing it all the time. There's something satisfying about activity—it feels productive because at least something is happening.\n\nBut then I ask: am I moving closer to where I want to be?\n\nOr am I just moving?\n\nThe difference is brutal but worth sitting with.\n\nProgress isn't about how much you did. It's about what changed because you did it. It's directional. It's measurable. It's intentional.\n\nMotion can look impressive. Progress feels different. Quieter sometimes. More deliberate.\n\nSo next time you're deep in your to-do list, pause and ask: is this motion or progress?\n\nThen decide if your time is being spent right.",
+                hashtags: "#Productivity #Focus"
+            },
+            {
+                number: 7,
+                date: "April 30",
+                time: "9:00 AM CAT",
+                tone: "Strategic",
+                pillar: "AI & MarTech",
+                format: "Carousel",
+                caption: "AI isn't coming for your job. But a person using AI well might be.\n\nI know that's a cliché at this point, but it's still true. And it's worth being specific about what that actually means.\n\nIt means if you're doing repetitive analytical work—pattern finding, data sorting, initial drafts—a tool like Claude or ChatGPT can do that faster.\n\nIt means if you're stuck at the research phase of a project, AI can get you unstuck faster.\n\nIt means if you're waiting for creative inspiration or direction, AI can give you options to riff on.\n\nBut here's what it can't do (yet): it can't know your business context the way you do. It can't make intuitive leaps based on years of experience. It can't decide what actually matters versus what's just noise.\n\nSo the people who'll thrive aren't the ones competing with AI. They're the ones amplifying their judgment with AI as a tool.\n\nThe question isn't \"can AI do what I do?\" It's \"what can I do with AI that I couldn't do before?\"",
+                hashtags: "#AI #Future #Work"
+            },
+            {
+                number: 8,
+                date: "May 1",
+                time: "9:00 AM CAT",
+                tone: "Reflective",
+                pillar: "Leadership",
+                format: "Text Post",
+                caption: "I was in a meeting where someone shared an idea that wasn't fully baked.\n\nIt wasn't polished. Hadn't been researched thoroughly. Probably wasn't even what they'd go with in the end.\n\nThe reaction from the room varied. Some people leaned in with curiosity—what's the thinking here? Others checked out—come back when it's done.\n\nI noticed the people who leaned in are the same people who tend to ship things. To iterate fast. To build on the thinking of others.\n\nThe people who checked out are smart, careful—and sometimes stuck waiting for perfect.\n\nHere's what I've learned: the quality of your thinking gets better in the open, not in isolation.\n\nShowing rough work isn't weakness. It's an invitation. It's saying—help me think through this. What am I missing? What's the angle I haven't considered?\n\nThe best teams I've worked with have low thresholds for vulnerability. They share early. They invite feedback. They iterate in public.\n\nIt's messier. It's also faster.\n\nWhat rough thinking are you sitting on that could use another perspective?",
+                hashtags: "#Collaboration #Leadership"
+            },
+            {
+                number: 9,
+                date: "May 2",
+                time: "9:00 AM CAT",
+                tone: "Conversational",
+                pillar: "Marketing Strategy",
+                format: "Text Post",
+                caption: "One of the most underrated marketing skills is listening to what people don't say.\n\nWhen someone's interested in your product, they ask specific questions. They dig into features. They want to know how it works.\n\nWhen someone's not interested, they ask generic questions. They nod. They say \"interesting\" with the tone of someone who's already moved on.\n\nI catch myself missing this all the time. I'm so excited about what we're building that I keep talking, keep explaining, keep trying to convince.\n\nMeanwhile they've already decided.\n\nThe skill is reading that and pivoting. Asking: what would actually be useful to you right now? Is this relevant to what you're trying to solve?\n\nSometimes the answer is no. And that's okay. Not every product is for every person.\n\nBut most of the time, when we stop pushing and start listening, we find the thing that actually matters to them. The real problem we could help with.\n\nThat's a better conversation. And a better use of time.\n\nWho in your market are you listening to?",
+                hashtags: "#Sales #CustomerInsight"
+            },
+            {
+                number: 10,
+                date: "May 3",
+                time: "9:00 AM CAT",
+                tone: "Strategic",
+                pillar: "Personal Growth",
+                format: "Text Post",
+                caption: "I've noticed a pattern: the people who grow fastest are the ones who are genuinely curious about how things work.\n\nNot in a performative way. Not \"let me seem interested so I can network.\"\n\nBut actually curious. They ask follow-up questions. They remember what you said last month and reference it. They connect dots across conversations.\n\nCuriosity is an edge.\n\nBecause when you're genuinely curious, you listen better. You retain more. You notice patterns others miss. You build better relationships because people feel actually heard.\n\nI've also noticed it's rarer than it should be.\n\nMost conversations feel transactional. People are waiting for their turn to speak. Thinking about what they're going to say next. Checking their watch.\n\nThe people who stand out are the ones who slow down. Who ask real questions. Who actually care about the answer.\n\nThat's not a soft skill. It's a competitive advantage.\n\nSo maybe this week, try it. Be the person in the room who's actually curious. See what changes.",
+                hashtags: "#Growth #Leadership"
+            },
+            {
+                number: 11,
+                date: "May 6",
+                time: "9:00 AM CAT",
+                tone: "Conversational",
+                pillar: "AI & MarTech",
+                format: "Carousel",
+                caption: "The AI hype cycle is real, and we're somewhere in the middle of it.\n\nEveryone's talking about what AI will do. Some of it's realistic. A lot of it isn't.\n\nSo let me be direct about what I think AI is genuinely good at right now:\n\n1. Generating options fast. Brainstorms that would take hours now take minutes.\n\n2. Explaining complex things clearly. AI is weirdly good at ELI5-ing difficult concepts.\n\n3. Finding patterns in text. If you need to analyze, summarize, or extract from written content, AI is your friend.\n\n4. Overcoming creative block. When you're stuck, a tool can unstick you.\n\nWhat it's NOT good at (yet):\n\n1. Understanding your actual business problem. You still need to brief it properly.\n\n2. Making decisions. It can inform them, but strategy is still on you.\n\n3. Replacing expertise. If you don't know what good looks like, AI won't either.\n\nSo here's my take: AI is a force multiplier for people who know what they're doing. It's dangerous in the hands of people who don't.\n\nThe question isn't whether to use it. It's how to use it well.",
+                hashtags: "#AI #Digital #Strategy"
+            },
+            {
+                number: 12,
+                date: "May 7",
+                time: "9:00 AM CAT",
+                tone: "Reflective",
+                pillar: "Leadership",
+                format: "Text Post",
+                caption: "I had a conversation with someone about burnout.\n\nNot the kind where you're working too hard. But the kind where you're working hard on the wrong things.\n\nYou're busy. You're productive by most measures. You're getting results.\n\nBut you're not energised by it. You're not excited. You're going through motions that make sense on paper but feel hollow in practice.\n\nI know that feeling.\n\nAnd I think about it in terms of alignment.\n\nWhen your daily work aligns with what you actually care about—your values, your strengths, the impact you want to have—you can work hard and still feel energised.\n\nWhen it doesn't, even easier work feels exhausting.\n\nSo I asked them: what would it look like if your work actually aligned with what matters to you?\n\nThey couldn't answer. They'd been so deep in execution that they hadn't checked in with the \"why\" in a while.\n\nThat's the conversation that changed things.\n\nIf you're feeling burnt out but can't point to being overworked, it might be worth asking: am I working on things that matter to me?\n\nBecause that's the real energy drain.",
+                hashtags: "#Leadership #Burnout #Purpose"
+            },
+            {
+                number: 13,
+                date: "May 8",
+                time: "9:00 AM CAT",
+                tone: "Strategic",
+                pillar: "Marketing Strategy",
+                format: "Text Post",
+                caption: "I'm seeing more brands experiment with smaller, niche communities instead of chasing massive reach.\n\nInstead of trying to appeal to everyone, they're going deep with people who actually care.\n\nAnd it's working.\n\nHere's why:\n\nIn a niche, your message resonates with almost everyone in the room. Engagement rates shoot up. People feel like you're talking directly to them—because you are.\n\nIn a broad audience, your message resonates with maybe 5% of people. The rest scroll past. You get scale but not substance.\n\nThe second approach looks better in reporting. \"We reached 100k people.\" But the first approach is better for business. \"We converted 30% of an audience of 1k who were actually interested.\"\n\nI think the next phase of marketing is doubling down on this:\n\n1. Be more specific about who you serve\n2. Go deeper with that audience\n3. Build loyalty before breadth\n4. Let breadth come as a byproduct of word-of-mouth\n\nIt requires patience. And focus. Both of which are harder than chasing vanity metrics.\n\nBut if you want to build something that lasts, that's the play.",
+                hashtags: "#Marketing #Community"
+            },
+            {
+                number: 14,
+                date: "May 9",
+                time: "9:00 AM CAT",
+                tone: "Conversational",
+                pillar: "Personal Growth",
+                format: "Text Post",
+                caption: "I caught myself giving advice the other day when what the person actually needed was space to think.\n\nI do this a lot. Someone shares a problem, and I immediately jump to solutions. Suggestions. The wisdom of my experience.\n\nIt feels helpful. But often it's just loud.\n\nThere's a difference between supporting someone and fixing them.\n\nSupport is patient. It's asking questions. It's creating space. It's saying \"I believe you can figure this out, and I'm here if you need me.\"\n\nFixing is urgent. It's solutions. It's rescuing. It's saying \"let me take this off your plate.\"\n\nOne makes people stronger. The other can make them dependent.\n\nI'm trying to get better at the first. To listen more. To ask better questions. To resist the urge to have all the answers.\n\nIt's harder than it looks.\n\nBut I think it's the real work of leadership—not having the answers, but helping people find their own.",
+                hashtags: "#Leadership #Coaching"
+            },
+            {
+                number: 15,
+                date: "May 10",
+                time: "9:00 AM CAT",
+                tone: "Strategic",
+                pillar: "AI & MarTech",
+                format: "Carousel",
+                caption: "The most interesting thing happening in marketing tech right now isn't a feature. It's a shift in how data flows.\n\nFor years, data lived in silos. Your CRM was separate from your email tool, which was separate from your analytics, which was separate from your ads platform.\n\nYou'd export, import, manually sync. Nightmare.\n\nNow we're seeing real-time data sync. APIs that actually work. Platforms that talk to each other without friction.\n\nWhy does this matter?\n\n1. Speed. Changes propagate instantly. A customer opens an email, your website sees it, your ads adjust. Real-time.\n\n2. Accuracy. No more data drift. No more \"the numbers in Salesforce don't match the numbers in HubSpot.\"\n\n3. Possibility. When data flows freely, you can ask better questions. What happens if we segment by this? How does behaviour here predict outcome there?\n\n4. Simplicity. Your team spends less time moving data around and more time using it.\n\nIf your stack is still siloed, that's a bigger problem than any individual platform.\n\nFix the plumbing first.",
+                hashtags: "#MarTech #Data"
+            },
+            {
+                number: 16,
+                date: "May 13",
+                time: "9:00 AM CAT",
+                tone: "Reflective",
+                pillar: "Leadership",
+                format: "Text Post",
+                caption: "I've been thinking about the difference between managing and leading.\n\nManaging is functional. It's about process, efficiency, hitting targets. Making sure work gets done.\n\nLeading is about people. It's about creating an environment where good work happens. Where people want to show up.\n\nYou can be a great manager and a terrible leader. You can hit every metric and still have a team that's disengaged.\n\nOr you can be a good leader and struggle with operations. Your team loves working with you, but sometimes things slip through the cracks.\n\nIdeally you're both. But if I had to choose, I'd choose the second.\n\nBecause operations can be taught and fixed. But if nobody wants to work with you, that's a much bigger problem.\n\nI think about this when I catch myself optimising for efficiency over connection. When I rush a 1:1 because I've got back-to-back meetings. When I'm so focused on the next deadline that I forget why we're doing this in the first place.\n\nThat's when I remember: the business succeeds because of people, not processes.\n\nSo maybe that's worth protecting.",
+                hashtags: "#Leadership #Management"
+            },
+            {
+                number: 17,
+                date: "May 14",
+                time: "9:00 AM CAT",
+                tone: "Conversational",
+                pillar: "Marketing Strategy",
+                format: "Text Post",
+                caption: "I saw a stat recently that said most people unsubscribe from email lists because the content isn't relevant, not because they get too many emails.\n\nI think about this a lot.\n\nWe build email programs with good intentions. But somewhere between launch and month six, they become noise. You're sending campaigns that nobody asked for about things nobody cares about.\n\nThen you're surprised when people leave.\n\nThe fix is often counterintuitive: segment ruthlessly and send less frequently, but send things that actually matter.\n\nOne super relevant email a week beats five vaguely relevant emails.\n\nOne person getting what they signed up for beats ten people getting what your marketing plan calls for.\n\nI know that's hard when you've got quarterly goals and email is supposed to drive revenue. But here's the thing: unsustainable engagement metrics are worse than lower honest ones.\n\nA list of 5k people who actually open your emails is more valuable than 50k people who delete them sight unseen.\n\nSo maybe this week, look at your unsubscribe reasons. Really look. Then ask: what can we change so people actually want what we're sending?",
+                hashtags: "#Email #Marketing"
+            },
+            {
+                number: 18,
+                date: "May 15",
+                time: "9:00 AM CAT",
+                tone: "Strategic",
+                pillar: "Personal Growth",
+                format: "Text Post",
+                caption: "There's a concept I keep coming back to: the difference between being reactive and being intentional.\n\nReactive is what happens when you're responding to immediate pressure. Client needs something, you drop everything. Metric dips, you scramble. Crisis hits, you shift priorities.\n\nIntentional is what happens when you decide in advance what matters and protect time for it. Even when (especially when) other things demand attention.\n\nThe challenging part is that reactivity looks productive in the moment. You're solving problems. You're putting out fires. It feels important.\n\nBut if your entire week is reactive, you never actually build anything. You just maintain.\n\nSo here's what I'm experimenting with: blocking time for the things that only I can do. Things that matter for the long term. Things that don't have immediate urgency but matter for the future.\n\nThen I protect that time like it's a client meeting.\n\nBecause in a weird way, it is. It's a meeting with the version of myself I want to be.\n\nWhat's one intentional thing you've been putting off that actually matters?",
+                hashtags: "#Productivity #Focus"
+            },
+            {
+                number: 19,
+                date: "May 16",
+                time: "9:00 AM CAT",
+                tone: "Conversational",
+                pillar: "AI & MarTech",
+                format: "Carousel",
+                caption: "I've been using AI writing tools for a few months now, and I've noticed something interesting: they're better at imitation than innovation.\n\nThey're great at taking a style or format and replicating it. Brilliant, actually. Show them a ten-post style and they'll generate ten more that fit the pattern perfectly.\n\nBut ask them to do something truly original—something that breaks the pattern—and they struggle.\n\nWhich makes sense. They're trained on existing content. So they're optimised for variations of what already exists.\n\nHere's where I think it gets interesting: maybe the human role shifts.\n\nWhat if humans do the innovation—the weird bets, the original thinking, the stuff that doesn't fit the mold?\n\nAnd AI handles the replication—turning that innovation into variations, into consistent voice across channels, into iterations that fit the pattern?\n\nThat's a partnership that could actually work.\n\nThe artist has the vision. The tool does the scaling.\n\nWhat's the innovation you want to protect from AI's reach, and what's the variation work you'd happily delegate?",
+                hashtags: "#AI #Creativity"
+            },
+            {
+                number: 20,
+                date: "May 19",
+                time: "9:00 AM CAT",
+                tone: "Reflective",
+                pillar: "Leadership",
+                format: "Text Post",
+                caption: "I had a moment recently where someone asked me for advice about a decision, and I realised I didn't have a strong opinion.\n\nI could see both sides. Both paths had merit. Both had risk.\n\nMy instinct was to hedge. To give them a framework and let them decide.\n\nBut they seemed to want me to just tell them what to do.\n\nAnd I think there's something important in that moment. In the tension between wanting someone to think for themselves and wanting to solve it for them.\n\nBecause the easy thing would have been to pick a side. To lean on experience. To say, \"In my view, you should...\"\n\nIt would have felt helpful. It might have been helpful.\n\nBut it also would have robbed them of the chance to make their own decision. To live with the consequences. To learn something about themselves.\n\nSo I asked them questions instead. Hard questions. About what they're really optimising for. About what they'd regret more. About what they believe.\n\nIt took longer. It was less comfortable.\n\nBut something shifted.\n\nMaybe the best advice is sometimes just: I believe you'll figure this out, and I'll be here if you need me.",
+                hashtags: "#Leadership #Mentorship"
+            },
+            {
+                number: 21,
+                date: "May 20",
+                time: "9:00 AM CAT",
+                tone: "Strategic",
+                pillar: "Marketing Strategy",
+                format: "Text Post",
+                caption: "I'm noticing something shift in how people want to engage with brands.\n\nFor years, the playbook was: create content, broadcast it, measure engagement.\n\nBut engagement meant reactions and comments. Surface-level signals.\n\nNow I'm seeing people crave something deeper: actual conversation. Being heard. Having their perspective matter.\n\nIt's not enough to have a platform anymore. You need a point of view. You need to take a stand. You need to show you actually care about more than quarterly growth.\n\nThe brands winning right now are doing two things:\n\n1. They're specific about what they believe and who they serve\n2. They're listening to their audience, not just broadcasting to them\n\nIt's harder to scale, but it's more resilient.\n\nBecause loyalty isn't built on convenience anymore. It's built on alignment. On feeling like somebody actually gets you.\n\nSo if you're sitting on a point of view—something you actually believe about your space—maybe it's time to say it out loud.\n\nYour people are waiting for the permission you've already given yourself.",
+                hashtags: "#Brand #Purpose"
+            },
+            {
+                number: 22,
+                date: "May 21",
+                time: "9:00 AM CAT",
+                tone: "Conversational",
+                pillar: "Personal Growth",
+                format: "Text Post",
+                caption: "I read something the other day about how the most valuable thing you can do is get really good at one thing.\n\nNot decent at five things. Really good at one.\n\nAnd I keep thinking about that in the context of my own career.\n\nI'm decent at a lot of things. Strategy, writing, thinking, teaching. I can jump between them comfortably.\n\nBut I wonder sometimes if I'm actually excellent at anything.\n\nThere's a trade-off between breadth and depth that I don't think gets talked about enough.\n\nBreadth gives you optionality. You can move between spaces. You can connect dots. You can be useful in multiple contexts.\n\nDepth gives you mastery. It gives you authority. It makes you rare.\n\nI don't have the answer yet. But I'm more aware of the choice.\n\nMaybe it's not either/or. Maybe it's depth in one thing and enough breadth to apply it differently.\n\nBut it's worth thinking about.\n\nWhat's the one thing you're going really deep on?",
+                hashtags: "#Growth #Mastery"
+            }
+        ];
+
+        const postsGrid = document.getElementById('postsGrid');
+        const toneFilter = document.getElementById('toneFilter');
+        const pillarFilter = document.getElementById('pillarFilter');
+        const resultCount = document.getElementById('resultCount');
+
+        function renderPosts() {
+            const selectedTone = toneFilter.value;
+            const selectedPillar = pillarFilter.value;
+
+            const filteredPosts = posts.filter(post => {
+                const toneMatch = !selectedTone || post.tone === selectedTone;
+                const pillarMatch = !selectedPillar || post.pillar === selectedPillar;
+                return toneMatch && pillarMatch;
+            });
+
+            postsGrid.innerHTML = '';
+
+            if (filteredPosts.length === 0) {
+                postsGrid.innerHTML = '<div class="no-results" style="grid-column: 1/-1;"><h3>No posts found</h3><p>Try adjusting your filters</p></div>';
+                resultCount.textContent = '0 posts';
+                return;
+            }
+
+            filteredPosts.forEach(post => {
+                const card = document.createElement('div');
+                card.className = 'post-card';
+                card.innerHTML = `
+                    <div class="post-header">
+                        <div>
+                            <div class="post-date">📅 ${post.date} • ${post.time}</div>
+                            <div class="post-tone">${post.tone}</div>
+                            <div class="post-pillar">${post.pillar}</div>
+                        </div>
+                    </div>
+                    <div class="post-caption-preview">${post.caption.substring(0, 100)}...</div>
+                    <div class="post-hashtags">
+                        ${post.hashtags.split(' ').map(tag => `<span class="hashtag">${tag}</span>`).join('')}
+                    </div>
+                    <div class="post-actions">
+                        <button class="btn btn-copy" onclick="copyCaption(${post.number}, '${post.caption.replace(/'/g, "\\'")}')">Copy Caption</button>
+                        <button class="btn btn-secondary" onclick="toggleFull(this, '${post.caption.replace(/'/g, "\\'")}')">View Full</button>
+                    </div>
+                `;
+                postsGrid.appendChild(card);
+            });
+
+            resultCount.textContent = `${filteredPosts.length} post${filteredPosts.length !== 1 ? 's' : ''}`;
+        }
+
+        function copyCaption(number, caption) {
+            navigator.clipboard.writeText(caption).then(() => {
+                const notification = document.createElement('div');
+                notification.className = 'copy-notification';
+                notification.textContent = `✓ Caption ${number} copied to clipboard`;
+                document.body.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            });
+        }
+
+        function toggleFull(btn, caption) {
+            const card = btn.closest('.post-card');
+            const preview = card.querySelector('.post-caption-preview');
+
+            if (card.classList.contains('expanded')) {
+                preview.textContent = caption.substring(0, 100) + '...';
+                btn.textContent = 'View Full';
+                card.classList.remove('expanded');
+            } else {
+                preview.textContent = caption;
+                preview.style.whiteSpace = 'pre-wrap';
+                btn.textContent = 'View Less';
+                card.classList.add('expanded');
+            }
+        }
+
+        toneFilter.addEventListener('change', renderPosts);
+        pillarFilter.addEventListener('change', renderPosts);
+
+        // Initial render
+        renderPosts();
+    </script>
+</body>
+</html>
